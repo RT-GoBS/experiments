@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>実験｜ズレの知覚実験（カジュアル版）</title>
+    <!--
+      結果コードの形式: phrase-shift-casual-experiment/v1
+      完了画面に表示される結果コードは、JSON を UTF-8 → Base64URL で符号化した1つの文字列です。
+      デコード手順: Base64URL をデコードして UTF-8 として読み、JSON.parse する。
+      JSON の主なフィールド:
+        format      : "phrase-shift-casual-experiment/v1"
+        session_id  : "C2L-" + ランダム文字列（8文字）
+        started_at / finished_at : ISO 8601（実施日時）
+        attributes  : { age_group, music_experience, absolute_pitch }
+        trials[]    : { order, condition, main, sub, weirdness, plays }
+          condition : control / four_back / four_front / one_back / uniform_back / uniform_front
+          main      : front / back / none / unknown
+          sub       : whole / partial / unknown（主質問で front/back を選んだ場合のみ、それ以外は null）
+          weirdness : 1=ぜんぜん変じゃなかった / 2=少し変だった / 3=とても変だった
+                      （four_back / four_front の試行のみ、それ以外は null）
+          plays     : その試行での再生回数
+        free_text   : 自由記述（任意）
+    -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <!-- ===== Screen: intro ===== -->
+      <section id="screen-intro">
+        <h1>ズレの知覚に関する実験</h1>
+        <p class="lead">
+          短いドラムのパターンを聴いて、感じたことを答えていただく実験です。
+          練習1回と本番6回、あわせて約3分で終わります。音が出ますので、イヤホン・ヘッドホンの使用をおすすめします。
+        </p>
+        <div class="meta-row">
+          <span class="meta-chip">所要時間 約3分</span>
+          <span class="meta-chip">全6試行＋練習1回</span>
+          <span class="meta-chip">音が出ます</span>
+        </div>
+
+        <div class="card">
+          <h2>音量の確認</h2>
+          <p>下のボタンで基準のパターンを1回聴けます。本番と同じ音量です。周りの音が聴こえない程度に、ちょうどよい音量に調整してください。</p>
+          <button type="button" class="btn-play" id="btn-volume">
+            <span class="disc" id="btn-volume-icon" aria-hidden="true">▶</span>
+            <span id="btn-volume-label">基準のパターンを聴く</span>
+          </button>
+          <div class="audio-progress-bar" aria-hidden="true">
+            <div class="audio-progress-fill" id="volume-audio-progress"></div>
+          </div>
+          <div class="wave" id="wave-intro" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="play-note" id="note-intro" role="status" aria-live="polite"></p>
+          <p class="err" id="err-audio" role="alert"></p>
+        </div>
+
+        <div class="card">
+          <h2>進み方</h2>
+          <p>
+            各試行では、約8秒のドラムパターンを聴きます。パターンは前半と後半に分かれています。
+            聴き終わったら、後半のスネア（2拍目・4拍目に入る音）について質問に答えてください。
+            音は何回でも聴き直せます。正解・不正解はありませんので、感じたままに答えてください。
+          </p>
+          <button type="button" class="btn-primary" id="btn-start">練習から始める</button>
+        </div>
+      </section>
+
+      <!-- ===== Screen: trial ===== -->
+      <section id="screen-trial" class="hidden">
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="progress-text">練習</span>
+            <span id="progress-count"></span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <button type="button" class="btn-play" id="btn-play">
+            <span class="disc" id="btn-play-icon" aria-hidden="true">▶</span>
+            <span id="btn-play-label">再生する</span>
+          </button>
+          <div class="audio-progress-bar" aria-hidden="true">
+            <div class="audio-progress-fill" id="trial-audio-progress"></div>
+          </div>
+          <div class="wave" id="wave-trial" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="play-note" id="note-trial" role="status" aria-live="polite">まず音を聴いてください。何回でも聴き直せます。</p>
+          <p class="err" id="err-trial-audio" role="alert"></p>
+        </div>
+
+        <form id="form-trial" autocomplete="off">
+          <div class="q-block">
+            <fieldset>
+              <legend>前半に比べて、後半のスネアはどう感じましたか？</legend>
+              <label class="opt"><input type="radio" name="main" value="front" />前に置かれている感じ</label>
+              <label class="opt"><input type="radio" name="main" value="back" />後ろに置かれている感じ</label>
+              <label class="opt"><input type="radio" name="main" value="none" />置き方の違いは感じなかった</label>
+              <label class="opt"><input type="radio" name="main" value="unknown" />わからない</label>
+            </fieldset>
+          </div>
+
+          <div class="q-block hidden" id="q-sub">
+            <fieldset>
+              <legend>ずれはどう感じましたか？</legend>
+              <label class="opt"><input type="radio" name="sub" value="whole" />フレーズ全体がずれている感じ</label>
+              <label class="opt"><input type="radio" name="sub" value="partial" />一部の音だけがずれている感じ</label>
+              <label class="opt"><input type="radio" name="sub" value="unknown" />わからない</label>
+            </fieldset>
+          </div>
+
+          <div class="q-block hidden" id="q-weird">
+            <fieldset>
+              <legend>どれくらい変な感じがしましたか？</legend>
+              <label class="opt"><input type="radio" name="weirdness" value="1" />ぜんぜん変じゃなかった</label>
+              <label class="opt"><input type="radio" name="weirdness" value="2" />少し変だった</label>
+              <label class="opt"><input type="radio" name="weirdness" value="3" />とても変だった</label>
+            </fieldset>
+          </div>
+
+          <button type="submit" class="btn-primary" id="btn-next" disabled>次へ</button>
+          <p class="hint hint-center" id="hint-next">音を聴いて、質問に答えると進めます</p>
+        </form>
+      </section>
+
+      <!-- ===== Screen: attributes ===== -->
+      <section id="screen-attrs" class="hidden">
+        <h2>最後に、あなたについて教えてください</h2>
+        <p class="lead">研究の集計のためだけに使います。個人が特定されることはありません。</p>
+        <form id="form-attrs" autocomplete="off">
+          <div class="card">
+            <fieldset>
+              <legend>年代</legend>
+              <label class="opt"><input type="radio" name="age_group" value="10s_or_under" />10代以下</label>
+              <label class="opt"><input type="radio" name="age_group" value="20s" />20代</label>
+              <label class="opt"><input type="radio" name="age_group" value="30s" />30代</label>
+              <label class="opt"><input type="radio" name="age_group" value="40s" />40代</label>
+              <label class="opt"><input type="radio" name="age_group" value="50s" />50代</label>
+              <label class="opt"><input type="radio" name="age_group" value="60s_or_over" />60代以上</label>
+            </fieldset>
+            <fieldset>
+              <legend>音楽経験年数（楽器・歌・作曲など）</legend>
+              <label class="opt"><input type="radio" name="music_experience" value="none" />経験なし</label>
+              <label class="opt"><input type="radio" name="music_experience" value="under_1y" />1年未満</label>
+              <label class="opt"><input type="radio" name="music_experience" value="1_3y" />1〜3年</label>
+              <label class="opt"><input type="radio" name="music_experience" value="4_9y" />4〜9年</label>
+              <label class="opt"><input type="radio" name="music_experience" value="10y_or_over" />10年以上</label>
+            </fieldset>
+            <fieldset>
+              <legend>絶対音感はありますか？</legend>
+              <label class="opt"><input type="radio" name="absolute_pitch" value="yes" />あると思う</label>
+              <label class="opt"><input type="radio" name="absolute_pitch" value="no" />ないと思う</label>
+              <label class="opt"><input type="radio" name="absolute_pitch" value="unknown" />わからない</label>
+            </fieldset>
+            <fieldset>
+              <legend>感想・気づいたこと（任意）</legend>
+              <textarea id="free-text" rows="3" placeholder="聴こえ方で気づいたことがあれば書いてください（任意）"></textarea>
+            </fieldset>
+            <button type="submit" class="btn-primary" id="btn-finish" disabled>結果を送信する</button>
+            <p class="play-note" id="submit-status-msg" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+
+      <!-- ===== Screen: done ===== -->
+      <section id="screen-done" class="hidden">
+        <div id="complete-banner" class="complete-banner is-success">
+          <h2 id="complete-heading">ご協力ありがとうございました</h2>
+          <p id="complete-message">
+            結果は自動で送信されました。このままページを閉じて終了していただいて構いません。
+          </p>
+        </div>
+
+        <div id="retry-submit-box" class="retry-box hidden">
+          <p class="retry-text">
+            自動送信時に通信エラーが発生した可能性があります。通信環境を確認のうえ再送信するか、下の結果コードをメール等でお送りください。
+          </p>
+          <button type="button" class="btn-primary" id="btn-retry-submit">結果を再送信する</button>
+          <p class="play-note" id="retry-status-msg" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="card">
+          <label for="result-code" class="result-code-label">予備の結果コード（念のための控え）</label>
+          <p class="hint">
+            自動送信が届かなかった場合に備えて、結果コードも表示しています。
+            必要な場合は下の「結果コード」をコピーして、メールまたは<strong>実験告知の投稿へのリプライ・DM</strong>でお送りください。
+          </p>
+          <textarea class="code" id="result-code" readonly aria-label="結果コード"></textarea>
+          <div class="backup-actions">
+            <button type="button" class="btn-copy" id="btn-copy">結果コードをコピーする</button>
+            <a class="btn-secondary-link" id="btn-mailto" href="mailto:gobs-experiments@muse.ai">メールソフトを開く</a>
+          </div>
+          <p class="copied" id="copied-msg" role="status" aria-live="polite"></p>
+
+          <p class="contact-note">
+            送り先メールアドレス：<a href="mailto:gobs-experiments@muse.ai" class="contact-link">gobs-experiments@muse.ai</a><br />
+            ※ メール送信時は「結果コードをコピーする」を押してから本文へ貼り付けてお送りください。<br />
+            Xの実験告知の投稿へのリプライまたはDMでの送付にも対応しています。
+          </p>
+          <p class="format-note">
+            形式: phrase-shift-casual-experiment/v1（JSON を Base64URL 符号化した文字列）／ セッションID: <span id="session-id-view"></span>
+          </p>
+        </div>
+        <p class="hint">コードが送れない場合は、この画面のスクリーンショットを送っていただいても大丈夫です。</p>
+      </section>
+    </main>
+
+    <script src="stimuli-data.js"></script>
+    <script src="audio-engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
