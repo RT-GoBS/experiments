@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ズレの知覚実験</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <p class="site-kicker">知覚実験</p>
+        <h1 class="site-title">ズレの知覚実験</h1>
+      </div>
+      <div id="global-progress-wrap" class="global-progress-wrap" hidden>
+        <div class="global-progress-meta">
+          <span id="global-progress-label">進捗</span>
+          <span id="global-progress-count"></span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="global-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 1. 導入画面 -->
+      <section id="screen-intro" class="screen card" aria-labelledby="intro-heading">
+        <h2 id="intro-heading" class="section-title">スネアの置き方の感じ方を聴く実験</h2>
+        <p class="lead-text">
+          短いドラムのパターンを聴いて、<strong>後半のスネアがどう置かれているように感じたか</strong>を答える実験です。
+          音楽の専門知識は必要ありません。正解・不正解はありませんので、聴こえたままの感覚でお答えください。
+        </p>
+
+        <div class="pattern-diagram" aria-label="音源の構成">
+          <div class="pattern-half">
+            <strong>前半 2小節 — 基準</strong>
+            <p>キック・スネア・ハットがすべて拍どおりに鳴ります。まずここでパターンをつかんでください。</p>
+          </div>
+          <div class="pattern-half is-focus">
+            <strong>後半 2小節 — 注目</strong>
+            <p>スネアの置き方が変わることがあります。キックとハットは変わりません。後半のスネアに注目して答えます。</p>
+          </div>
+        </div>
+
+        <div class="instruction-callout">
+          音源はどれも<strong>4小節（約8秒）</strong>のドラムパターンです。後半のスネアが前半に比べてどう感じられたかをお答えください。
+        </div>
+
+        <div class="notice-box">
+          <h3 class="subsection-title">参加にあたっての注意事項</h3>
+          <ul class="notice-list">
+            <li>参加は任意です。いつでも途中でブラウザを閉じてやめることができます。</li>
+            <li>回答は匿名で記録され、氏名などの個人を特定する情報は収集しません。</li>
+            <li>ヘッドホンまたはイヤホンの使用をおすすめします。静かな環境で、音量は普段通りにしてご参加ください。</li>
+            <li>所要時間は<strong>約8〜10分</strong>です（音量確認 → 基準パターンの確認 → 練習2回 → 本番14回 → 簡単な質問）。</li>
+            <li>最後まで回答すると結果が自動で送信されます（念のための予備コードも完了画面に表示されます）。</li>
+          </ul>
+        </div>
+
+        <label class="consent-label">
+          <input type="checkbox" id="consent-checkbox" class="consent-checkbox">
+          <span>上記の内容を確認し、任意参加・匿名での回答に同意します。</span>
+        </label>
+
+        <div class="action-row">
+          <button type="button" id="btn-start-experiment" class="btn btn-primary btn-lg" disabled>
+            次へ（音量確認）
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. 音量確認画面 -->
+      <section id="screen-volume" class="screen card" hidden aria-labelledby="volume-heading">
+        <h2 id="volume-heading" class="section-title">音量の確認</h2>
+        <p class="lead-text">
+          サンプル音を再生し、キック・スネア・ハットの音がはっきり聴き取れる普段通りの音量に調整してください。本番の音も同じくらいの大きさで流れます。
+        </p>
+
+        <div class="volume-panel">
+          <div class="play-control-row">
+            <button type="button" id="btn-volume-play" class="btn btn-primary btn-play">
+              <span class="btn-icon" aria-hidden="true">▶</span>
+              <span id="btn-volume-play-label">サンプル音を再生する</span>
+            </button>
+          </div>
+
+          <div class="audio-progress-bar" aria-hidden="true">
+            <div id="volume-audio-progress" class="audio-progress-fill"></div>
+          </div>
+          <p id="volume-audio-status" class="audio-status-msg" role="status" aria-live="polite">
+            再生ボタンを押して、音が聴こえることを確認してください（約8秒）。
+          </p>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="volume-slider" class="slider-label">アプリ内の音量</label>
+              <span id="volume-value-display" class="slider-value">80%</span>
+            </div>
+            <input type="range" id="volume-slider" class="volume-slider" min="10" max="100" step="5" value="80">
+            <p class="helper-text">
+              ※ スマートフォン等では端末本体の音量ボタンでも調整してください。
+            </p>
+          </div>
+        </div>
+
+        <div class="action-row action-row-between">
+          <button type="button" id="btn-volume-back" class="btn btn-secondary">
+            案内へ戻る
+          </button>
+          <button type="button" id="btn-to-ref" class="btn btn-primary btn-lg" disabled>
+            次へ（基準パターンの確認）
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. 基準パターン提示画面（スキップ可） -->
+      <section id="screen-ref" class="screen card" hidden aria-labelledby="ref-heading">
+        <h2 id="ref-heading" class="section-title">これが基準のパターンです</h2>
+        <p class="lead-text">
+          まず、基準になるリズムパターンを聴いてください。テンポは<strong>BPM120（1拍＝0.5秒）</strong>で、キックが4拍すべて、スネアが2拍目と4拍目、ハットが8分音符の裏に鳴ります。全部の音がきっちり拍の上に置かれています。
+        </p>
+        <p class="helper-text">
+          このあとの音源はどれも4小節（約8秒）で、<strong>前半2小節はこの基準どおり</strong>です。<strong>後半2小節では、スネアの置き方が変わることがあります。</strong>キックやハットは変わりません。後半のスネアがどう置かれているかに注目してください。
+        </p>
+
+        <div class="player-box">
+          <div class="play-control-row">
+            <button type="button" id="btn-ref-play" class="btn btn-primary btn-play btn-lg">
+              <span class="btn-icon" aria-hidden="true">▶</span>
+              <span id="btn-ref-play-label">基準パターンを再生する</span>
+            </button>
+          </div>
+
+          <div class="audio-progress-bar" aria-hidden="true">
+            <div id="ref-audio-progress" class="audio-progress-fill"></div>
+          </div>
+          <p id="ref-audio-status" class="audio-status-msg" role="status" aria-live="polite">
+            再生ボタンを押して基準パターンを聴いてください（スキップして進むこともできます）。
+          </p>
+        </div>
+
+        <div class="instruction-callout">
+          回答するときは、後半のスネアについて次のように選んでください。<br>
+          ・拍より<strong>手前</strong>に置かれているように感じたら → <strong>「前に置かれている感じ（前ノリっぽい）」</strong><br>
+          ・拍より<strong>後ろ</strong>に置かれているように感じたら → <strong>「後ろに置かれている感じ（後ノリっぽい）」</strong><br>
+          ・違いが感じられなかったら → <strong>「置き方の違いは感じなかった」</strong><br>
+          ・判断がつかなかったら → <strong>「わからない」</strong>
+        </div>
+
+        <div class="action-row action-row-between">
+          <button type="button" id="btn-skip-ref" class="btn btn-secondary">
+            スキップして練習へ
+          </button>
+          <button type="button" id="btn-to-practice" class="btn btn-primary btn-lg" disabled>
+            練習（2回）へ進む
+          </button>
+        </div>
+      </section>
+
+      <!-- 4 & 5. 試行画面（練習2試行・スキップ可 / 本番14試行 共通） -->
+      <section id="screen-trial" class="screen card" hidden aria-labelledby="trial-heading">
+        <div class="trial-header-row">
+          <div class="trial-header">
+            <span id="trial-phase-badge" class="phase-badge">練習</span>
+            <h2 id="trial-heading" class="section-title trial-counter">1 / 2</h2>
+          </div>
+          <button type="button" id="btn-skip-practice" class="btn btn-subtle btn-sm" hidden>
+            練習をスキップして本番へ
+          </button>
+        </div>
+        <p id="trial-phase-note" class="helper-text trial-phase-note"></p>
+
+        <div class="player-box">
+          <button type="button" id="btn-trial-play" class="btn btn-primary btn-play btn-lg">
+            <span class="btn-icon" aria-hidden="true">▶</span>
+            <span id="btn-trial-play-label">音を再生する</span>
+          </button>
+
+          <div class="audio-progress-bar" aria-hidden="true">
+            <div id="trial-audio-progress" class="audio-progress-fill"></div>
+          </div>
+
+          <div class="player-meta">
+            <span id="trial-audio-status" class="audio-status-msg" role="status" aria-live="polite">
+              まず音を最後まで聴いてください（約8秒）。
+            </span>
+            <span id="trial-play-count" class="play-count-badge">再生回数：0回</span>
+          </div>
+        </div>
+
+        <div id="trial-question-area" class="question-area is-locked">
+          <h3 class="question-title">前半に比べて、後半のスネアはどう感じましたか？</h3>
+          <p id="trial-lock-hint" class="helper-text">
+            音を最後まで聴くと回答できるようになります。1回最後まで聴いたあとは何度でも聴き直せます。
+          </p>
+
+          <div id="trial-options" class="choice-list" role="radiogroup" aria-label="前半に比べて後半のスネアはどう感じましたか"></div>
+
+          <div id="trial-sub-area" class="sub-question-area" hidden>
+            <h4 class="subsection-title">ずれはどう感じましたか？</h4>
+            <p id="trial-sub-hint" class="helper-text">
+              当てはまるものを1つ選んでください。
+            </p>
+            <div id="trial-sub-options" class="choice-list" role="radiogroup" aria-label="ずれはどう感じましたか"></div>
+
+            <div class="comment-group">
+              <label for="trial-comment" class="comment-label">自由記述（任意）</label>
+              <textarea
+                id="trial-comment"
+                class="comment-input"
+                rows="3"
+                placeholder="どんなふうに感じたか、自由に書いてください（空欄のままでも進めます）"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="btn-trial-next" class="btn btn-primary btn-lg" disabled>
+            決定して次へ
+          </button>
+        </div>
+      </section>
+
+      <!-- 練習終了／スキップ → 本番開始の区切り画面 -->
+      <section id="screen-practice-done" class="screen card" hidden aria-labelledby="practice-done-heading">
+        <h2 id="practice-done-heading" class="section-title">練習はおわりです</h2>
+        <p id="practice-done-lead" class="lead-text">
+          ここから本番（全14回）をはじめます。
+        </p>
+        <ul class="notice-list">
+          <li>各試行で前半のパターンをつかみ、後半のスネアに注目して最後まで聴いてから選んでください。</li>
+          <li>1回最後まで聴いたあとは、迷ったときに何度でも聴き直せます。</li>
+          <li>正解・不正解はありません。聴こえたままの感覚でお答えください。</li>
+        </ul>
+        <div class="action-row">
+          <button type="button" id="btn-start-main" class="btn btn-primary btn-lg">
+            本番（14回）をはじめる
+          </button>
+        </div>
+      </section>
+
+      <!-- 6. 属性質問画面 -->
+      <section id="screen-demographics" class="screen card" hidden aria-labelledby="demo-heading">
+        <h2 id="demo-heading" class="section-title">最後に、簡単な質問です</h2>
+        <p class="lead-text">
+          全14回おつかれさまでした。研究の分析のために使います。個人を特定する情報は含まれません。すべて選択すると結果を送信できます。
+        </p>
+
+        <form id="demographics-form" class="demo-form" novalidate>
+          <fieldset class="demo-fieldset">
+            <legend class="demo-legend">1. 年齢層</legend>
+            <div id="demo-age-options" class="chip-group"></div>
+          </fieldset>
+
+          <fieldset class="demo-fieldset">
+            <legend class="demo-legend">2. 音楽経験（楽器・歌・作曲など）</legend>
+            <div id="demo-music-options" class="chip-group"></div>
+          </fieldset>
+
+          <fieldset class="demo-fieldset">
+            <legend class="demo-legend">3. 絶対音感はありますか？</legend>
+            <div id="demo-pitch-options" class="chip-group"></div>
+          </fieldset>
+
+          <div class="action-row">
+            <button type="submit" id="btn-submit-results" class="btn btn-primary btn-lg" disabled>
+              回答を終えて、結果を送信する
+            </button>
+          </div>
+          <p id="submit-status-msg" class="audio-status-msg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <!-- 7. 完了画面 -->
+      <section id="screen-complete" class="screen card" hidden aria-labelledby="complete-heading">
+        <div id="complete-banner" class="complete-banner is-success">
+          <h2 id="complete-heading" class="section-title">ご協力ありがとうございました</h2>
+          <p id="complete-message" class="lead-text">
+            結果は自動で送信されました。ページを閉じて終了していただいて構いません。
+          </p>
+        </div>
+
+        <div id="retry-submit-box" class="retry-box" hidden>
+          <p class="retry-text">
+            自動送信時に通信エラーが発生した可能性があります。通信環境を確認のうえ再送信するか、下の結果コードをメール等でお送りください。
+          </p>
+          <button type="button" id="btn-retry-submit" class="btn btn-primary">
+            結果を再送信する
+          </button>
+          <p id="retry-status-msg" class="audio-status-msg" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="backup-code-box">
+          <h3 class="subsection-title">予備の結果コード（念のための控え）</h3>
+          <p class="helper-text">
+            自動送信が届かなかった場合に備えて、結果コードも表示しています。
+            必要な場合は下のコードをコピーまたは保存して、メールまたはXの返信・DMでお送りください。
+          </p>
+
+          <div class="code-display-wrap">
+            <code id="result-code-display" class="result-code-display" aria-label="結果コード"></code>
+          </div>
+
+          <div class="backup-actions">
+            <button type="button" id="btn-copy-code" class="btn btn-secondary">
+              結果コードをコピー
+            </button>
+            <button type="button" id="btn-download-code" class="btn btn-secondary">
+              ファイルで保存（.txt）
+            </button>
+            <a id="btn-mailto-code" class="btn btn-primary" href="#">
+              メールソフトを開く
+            </a>
+          </div>
+          <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
+
+          <p class="contact-note">
+            送り先メールアドレス：<a href="mailto:gobs-experiments@muse.ai" class="contact-link">gobs-experiments@muse.ai</a><br>
+            ※ メール送信時は「結果コードをコピー」を押してから本文へ貼り付けてお送りください。<br>
+            Xの返信またはDMでの送付にも対応しています。
+          </p>
+        </div>
+
+        <div class="session-footer-meta">
+          <span>セッションID：<code id="complete-session-id"></code></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>ズレの知覚実験</p>
+    </footer>
+  </div>
+
+  <script src="stimuli-data.js"></script>
+  <script src="audio-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
