@@ -53,7 +53,6 @@
       complete: document.getElementById('screen-complete')
     },
 
-    introExampleCards: document.getElementById('intro-example-cards'),
     introAudioStatus: document.getElementById('intro-audio-status'),
     consentCheckbox: document.getElementById('consent-checkbox'),
     btnStartExperiment: document.getElementById('btn-start-experiment'),
@@ -183,41 +182,6 @@
   }
 
   /* ==================== 1. 導入画面 ==================== */
-  function buildIntroExamples() {
-    el.introExampleCards.innerHTML = '';
-    Data.INTRO_EXAMPLES.forEach(function (ex) {
-      var card = document.createElement('div');
-      card.className = 'example-card';
-      card.setAttribute('data-example-id', ex.id);
-
-      var body = document.createElement('div');
-      body.className = 'example-card-body';
-
-      var title = document.createElement('h4');
-      title.className = 'example-card-title';
-      title.textContent = ex.label;
-
-      var desc = document.createElement('p');
-      desc.className = 'example-card-desc';
-      desc.textContent = ex.desc;
-
-      body.appendChild(title);
-      body.appendChild(desc);
-
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn btn-subtle btn-sm js-intro-audio';
-      btn.setAttribute('data-audio-kind', 'example');
-      btn.setAttribute('data-condition', ex.condition);
-      btn.setAttribute('data-label', ex.label);
-      btn.innerHTML = '<span class="btn-icon" aria-hidden="true">▶</span><span class="btn-text">例を聴く</span>';
-
-      card.appendChild(body);
-      card.appendChild(btn);
-      el.introExampleCards.appendChild(card);
-    });
-  }
-
   function clearIntroPlayingState() {
     if (state.activeIntroBtn) {
       var prev = state.activeIntroBtn;
@@ -849,7 +813,6 @@
 
   /* ==================== 初期化 ==================== */
   function init() {
-    buildIntroExamples();
     buildTrialOptions();
     buildDemographicChips(el.demoAgeOptions, 'age', Data.DEMOGRAPHICS_OPTIONS.age);
     buildDemographicChips(el.demoMusicOptions, 'musicExperience', Data.DEMOGRAPHICS_OPTIONS.musicExperience);
