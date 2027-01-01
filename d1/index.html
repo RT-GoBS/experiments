@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <title>スウィング比率の知覚実験</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <div class="topbar">
+          <div class="brand">スウィング比率の知覚実験</div>
+          <div class="step-label" id="step-label">はじめに</div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-bar" class="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 1. 導入画面 -->
+      <section id="screen-intro" class="screen card" aria-labelledby="intro-heading">
+        <h1 id="intro-heading" class="hero-title">スウィング比率の知覚実験</h1>
+        <p class="lead-text">
+          2つの音のペアが繰り返される短いリズムを聴いて、<strong>「イーブンっぽい」か「スウィングっぽい」か</strong>を答えていただく実験です。音楽の専門知識は必要ありません。聴こえたままの印象でお答えください。
+        </p>
+
+        <h2 class="subsection-title">本番で聴いていただく音について</h2>
+        <ul class="notes-list">
+          <li>各試行では、<strong>長い音＋短い音のペア</strong>が8回繰り返される、4秒ほどのリズムが流れます。</li>
+          <li>ペア全体の長さは常に同じで、<strong>2つの音の長さの比率（前の音がどれくらい長いか）</strong>だけが試行ごとに変わります。</li>
+          <li>お答えいただきたいのは、その比率の感じが<strong>「イーブンっぽい」（2つの音の長さがそろっている感じ）</strong>と<strong>「スウィングっぽい」（前の音が長く、後ろの音が短い感じ）</strong>のどちらに近いか、です。</li>
+        </ul>
+
+        <h2 class="subsection-title">実験の流れ</h2>
+        <ul class="notes-list">
+          <li>音量の確認</li>
+          <li>両端の例（イーブン／スウィング）の提示</li>
+          <li>練習（2回）</li>
+          <li>本番（18回）— 音は何度でも聴き直せます</li>
+          <li>最後に、年齢層や音楽経験について簡単な質問があります</li>
+        </ul>
+
+        <h2 class="subsection-title">ご参加にあたって</h2>
+        <ul class="notes-list">
+          <li>参加は<strong>任意</strong>です。途中でやめても不利益はありません。いつでもブラウザを閉じて中断できます。</li>
+          <li>回答は<strong>匿名</strong>で扱います。氏名や連絡先などを入力いただくことはありません。</li>
+          <li><strong>ヘッドホン／イヤホンの使用を推奨</strong>します。静かな環境でご参加ください。</li>
+          <li>所要時間は<strong>6分ほど</strong>です。</li>
+          <li>音が出ます。周囲の環境と音量にご注意ください。</li>
+        </ul>
+
+        <div class="callout">
+          回答は最後の画面へ進む際に自動で送信されます（匿名データのみが送信され、個人を特定する情報は含まれません）。万一送信できなかった場合に備えて、完了画面には<strong>結果コード</strong>も表示されます。
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-start" class="btn btn-primary btn-lg">
+            上記を理解して、実験をはじめる
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. 音量確認画面 -->
+      <section id="screen-volume" class="screen card" hidden aria-labelledby="volume-heading">
+        <h2 id="volume-heading" class="section-title">音量の確認</h2>
+        <p class="lead-text">
+          下のボタンでテスト音を再生し、音がはっきり聞こえる音量に調整してください。本番の音も同じくらいの大きさで流れます。
+        </p>
+
+        <div class="player-box">
+          <button type="button" id="btn-vol-play" class="play-circle-btn" aria-label="テスト音を再生">▶</button>
+          <div class="audio-progress-bar" aria-hidden="true">
+            <div id="vol-progress" class="audio-progress-fill"></div>
+          </div>
+          <div class="play-status" id="vol-status" role="status" aria-live="polite">
+            ボタンを押すとテスト音が流れます（約4秒）
+          </div>
+          <div class="wave" id="vol-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="vol-slider" class="slider-label">音量</label>
+            <span id="vol-value" class="slider-value">80%</span>
+          </div>
+          <div class="vol-row">
+            <span>小</span>
+            <input type="range" id="vol-slider" min="0" max="100" value="80" aria-label="音量">
+            <span>大</span>
+          </div>
+          <p class="small">スライダーでこのページの再生音量を調整できます。端末本体の音量もあわせてご確認ください。</p>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-vol-next" class="btn btn-primary btn-lg" disabled>
+            音が聞こえたので、次へ進む
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. アンカー提示画面 -->
+      <section id="screen-anchor" class="screen card" hidden aria-labelledby="anchor-heading">
+        <h2 id="anchor-heading" class="section-title">2つの「例」を聴いてください</h2>
+        <p class="lead-text">
+          本番で聴くリズムは、この2つの例のあいだのどこかにあります。まず両端の感じをつかんでください。どちらも<strong>最後まで聴いて</strong>から次へ進んでください（何度聴き直してもかまいません）。
+        </p>
+
+        <div class="anchor-grid">
+          <div class="anchor-card">
+            <span class="tag">例 1</span>
+            <h3 class="anchor-title">イーブンっぽい</h3>
+            <p class="anchor-desc">2つの音の長さがそろっている感じ</p>
+            <button type="button" id="btn-anchor-1" class="play-circle-btn play-circle-sm" aria-label="例1を再生">▶</button>
+            <div class="audio-progress-bar" aria-hidden="true">
+              <div id="anchor1-progress" class="audio-progress-fill"></div>
+            </div>
+            <div class="play-status" id="anchor1-status" role="status" aria-live="polite">まだ聴いていません</div>
+            <div class="wave" id="anchor1-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="anchor-card">
+            <span class="tag">例 2</span>
+            <h3 class="anchor-title">スウィングっぽい</h3>
+            <p class="anchor-desc">前の音が長く、後ろの音が短い感じ</p>
+            <button type="button" id="btn-anchor-2" class="play-circle-btn play-circle-sm" aria-label="例2を再生">▶</button>
+            <div class="audio-progress-bar" aria-hidden="true">
+              <div id="anchor2-progress" class="audio-progress-fill"></div>
+            </div>
+            <div class="play-status" id="anchor2-status" role="status" aria-live="polite">まだ聴いていません</div>
+            <div class="wave" id="anchor2-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          本番では、この2つの例の中間の比率のリズムも出てきます。「どちらかといえば、どちらの感じに近いか」で選んでください。<strong>「わからない」という選択肢はありません</strong>ので、迷ったときも、より近いと感じる方を選んでください。
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-anchor-next" class="btn btn-primary btn-lg" disabled>
+            両方の例を聴いたので、練習へ進む
+          </button>
+        </div>
+      </section>
+
+      <!-- 4 & 5. 試行画面（練習2回・本番18回 共通） -->
+      <section id="screen-trial" class="screen card" hidden aria-labelledby="trial-title">
+        <div class="trial-meta">
+          <span id="trial-phase" class="phase-badge">練習</span>
+          <span id="trial-count" class="trial-count-text">1 / 2 回</span>
+        </div>
+        <h2 id="trial-title" class="section-title">練習 1 回目</h2>
+        <p class="muted" id="trial-hint">
+          再生ボタンを押すと音が流れます。最後まで聴いてから回答してください。音は何度でも聴き直せます。
+        </p>
+
+        <div class="player-box">
+          <button type="button" id="btn-trial-play" class="play-circle-btn" aria-label="音を再生">▶</button>
+          <div class="audio-progress-bar" aria-hidden="true">
+            <div id="trial-progress" class="audio-progress-fill"></div>
+          </div>
+          <div class="play-status" id="trial-status" role="status" aria-live="polite">まだ再生していません</div>
+          <div class="wave" id="trial-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <button type="button" id="btn-trial-replay" class="btn btn-ghost replay-btn" hidden>
+            ↻ もう一度聴く
+          </button>
+        </div>
+
+        <form id="trial-form">
+          <fieldset id="q1-field" class="q-fieldset" disabled>
+            <legend class="q-legend">このパターンは、どちらの感じに近かったですか？</legend>
+            <div class="choices" id="trial-choices"></div>
+          </fieldset>
+
+          <div class="btn-row">
+            <button type="submit" id="btn-trial-next" class="btn btn-primary btn-lg" disabled>
+              次の音へ進む
+            </button>
+            <button type="button" id="btn-practice-skip" class="btn btn-ghost" hidden>
+              練習をスキップして本番へ進む
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 6. 属性質問画面 -->
+      <section id="screen-demo" class="screen card" hidden aria-labelledby="demo-heading">
+        <h2 id="demo-heading" class="section-title">最後に、簡単な質問です</h2>
+        <p class="muted">研究の分析のために使います。個人を特定する情報は含まれません。</p>
+
+        <form id="demo-form">
+          <fieldset class="q-fieldset demo-group">
+            <legend class="q-legend">年齢層</legend>
+            <div class="choices" id="demo-age-choices"></div>
+          </fieldset>
+
+          <fieldset class="q-fieldset demo-group">
+            <legend class="q-legend">音楽経験（楽器・歌・作曲など）</legend>
+            <div class="choices" id="demo-music-choices"></div>
+          </fieldset>
+
+          <fieldset class="q-fieldset demo-group">
+            <legend class="q-legend">絶対音感はありますか？</legend>
+            <div class="choices" id="demo-pitch-choices"></div>
+          </fieldset>
+
+          <div class="btn-row">
+            <button type="submit" id="btn-demo-submit" class="btn btn-primary btn-lg" disabled>
+              回答を終えて、結果を送信する
+            </button>
+          </div>
+          <p id="submit-status-msg" class="play-status center" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <!-- 7. 完了画面 -->
+      <section id="screen-done" class="screen card" hidden aria-labelledby="done-heading">
+        <div id="complete-banner" class="complete-banner is-success">
+          <div class="done-icon" id="done-icon" aria-hidden="true">✓</div>
+          <h2 id="done-heading" class="section-title">実験は完了しました</h2>
+          <p id="complete-message" class="lead-text">
+            ご参加ありがとうございました。最後までお答えいただき、とても助かります。結果は自動で送信されました。このままページを閉じて終了していただいて構いません。
+          </p>
+        </div>
+
+        <div id="retry-submit-box" class="retry-box" hidden>
+          <p class="retry-text">
+            自動送信時に通信エラーが発生した可能性があります。通信環境を確認のうえ再送信するか、下の結果コードをメール等でお送りください。
+          </p>
+          <button type="button" id="btn-retry-submit" class="btn btn-primary">
+            結果を再送信する
+          </button>
+          <p id="retry-status-msg" class="play-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <hr class="divider">
+
+        <div class="backup-code-box">
+          <h3 class="subsection-title" style="margin-top:0">予備の結果コード（念のための控え）</h3>
+          <p class="small">
+            自動送信が届かなかった場合に備えて、結果コードも表示しています。必要な場合は下の結果コードをコピー／保存して、メールまたは募集の案内でお知らせした方法（Xの返信・DMなど）でお送りください。
+          </p>
+          <p class="small">
+            結果コードには、今回の回答（属性・各試行の回答・再生回数）がまとめて含まれています。氏名などの個人情報は含まれていません。
+          </p>
+
+          <label for="result-code" class="code-label">結果コード</label>
+          <textarea id="result-code" class="code-box" readonly rows="7" aria-label="結果コード"></textarea>
+
+          <div class="btn-row">
+            <button type="button" id="btn-copy" class="btn btn-primary">結果コードをコピーする</button>
+            <div class="backup-sub-actions">
+              <button type="button" id="btn-download" class="btn btn-ghost btn-ink">
+                結果コードをファイルで保存する（.txt）
+              </button>
+              <a id="btn-mailto" class="btn btn-ghost btn-ink" href="#">
+                メールソフトを開く
+              </a>
+            </div>
+          </div>
+
+          <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
+
+          <p class="contact-note">
+            送り先メールアドレス：<a href="mailto:gobs-experiments@muse.ai" class="contact-link">gobs-experiments@muse.ai</a><br>
+            ※ メールでお送りいただく際は、「結果コードをコピーする」を押してから本文へ貼り付けてお送りください。<br>
+            Xの返信またはDMでの送付にも対応しています。
+          </p>
+
+          <div class="kbd-note">
+            コピーや保存がうまくいかない場合は、この画面のまま主催者にご連絡ください。ブラウザを閉じると結果コードは再表示できませんので、必要な方は先にコピー／保存をお願いします。
+          </div>
+        </div>
+
+        <div class="session-footer-meta">
+          <span>セッションID：<code id="complete-session-id"></code></span>
+        </div>
+
+        <p class="small center" style="margin-top:16px">ご協力、本当にありがとうございました。</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="small">スウィング比率の知覚実験</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="stimuli-data.js"></script>
+  <script src="audio-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
