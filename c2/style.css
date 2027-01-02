@@ -826,3 +826,9 @@ body {
     padding: 8px 14px;
   }
 }
+
+/* 別モデル精査（B1, 2027-01-03）で判明した [hidden] の表示不具合への修正を展開：
+   .btn の display 指定が UA の [hidden]{display:none} を上書きし、hidden 属性付きのボタンが表示されたままになる問題への対策。 */
+[hidden] {
+  display: none !important;
+}
